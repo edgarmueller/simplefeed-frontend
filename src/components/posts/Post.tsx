@@ -11,7 +11,6 @@ import { formatTimeAgo } from "../../lib/time-ago";
 import { LikeButton } from "./LikeButton";
 import { useUserStore } from "../../stores/useUserStore";
 import { useMutation } from "@tanstack/react-query";
-import { kicker, serif } from "./newsprint";
 
 // posts link out a lot, e.g. channels' news stories; keep the feed open
 const markdownComponents: Components = {
@@ -27,7 +26,6 @@ const markdownComponents: Components = {
  * newspaper story: a serif headline, a short deck and a small source line.
  */
 const channelPostStyles = {
-  fontFamily: serif,
   fontSize: "sm",
   lineHeight: "1.45",
   "& > p + p": { marginTop: 1 },
@@ -40,7 +38,6 @@ const channelPostStyles = {
   },
   "& > p:first-of-type strong": { fontWeight: "inherit" },
   "& > p:not(:first-of-type):last-of-type": {
-    fontFamily: "body",
     fontSize: "xs",
     color: "fg.muted",
   },
@@ -68,7 +65,6 @@ const leadChannelPostStyles = {
 } as const;
 
 const userPostStyles = {
-  fontFamily: serif,
   fontSize: "md",
   lineHeight: "1.5",
   "& > p + p": { marginTop: 2 },
@@ -96,7 +92,7 @@ function PostHeader({ createdAt, author, postedTo: target }: PostHeaderProps) {
   const postedTo = target && target.username !== author.username ? target : undefined
   return (
     <Text fontSize="2xs" textTransform="uppercase" letterSpacing="wider" color="fg.muted" marginBottom={0.5}>
-      <Link asChild fontWeight="bold" color={kicker}>
+      <Link asChild fontWeight="bold" color="kicker">
         <RouterLink to={`/users/${author.username}`}>
           {author.firstName} {author.lastName}
         </RouterLink>
@@ -104,7 +100,7 @@ function PostHeader({ createdAt, author, postedTo: target }: PostHeaderProps) {
       {postedTo && (
         <>
           {" to "}
-          <Link asChild fontWeight="bold" color={kicker}>
+          <Link asChild fontWeight="bold" color="kicker">
             <RouterLink to={`/users/${postedTo.username}`}>
               {postedTo.firstName} {postedTo.lastName}
             </RouterLink>

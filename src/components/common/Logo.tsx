@@ -1,12 +1,16 @@
-import { Stack, Text } from "@chakra-ui/react";
-import { FaDotCircle } from "react-icons/fa";
+import { Text } from "@chakra-ui/react";
 
-export const Logo = ({ inversed = false}) => (
-  <Stack direction="row" justify="center">
-    <Text fontSize="xl" as="b" color={inversed ? "white" : "black"}>
-      SimpleFeed
-    </Text>
-    <FaDotCircle color={inversed ? "white" : "black"}/>
-  </Stack>
+/** The nameplate, set like a newspaper's. */
+export const Logo = ({ inversed = false }) => (
+  <Text
+    as="div"
+    textAlign="center"
+    fontSize={{ base: "3xl", md: "4xl" }}
+    fontWeight="800"
+    letterSpacing="-0.02em"
+    lineHeight="1"
+    color={inversed ? "fg.inverted" : "fg"}
+  >
+    SimpleFeed
+  </Text>
 );
-

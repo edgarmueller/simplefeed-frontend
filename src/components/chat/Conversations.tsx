@@ -42,7 +42,7 @@ const ConversationItem = ({ user, conversation, unreadCount, mostRecentMessage }
     <Box
       mt={2}
       key={conversation.id}
-      _hover={{ bg: "blackAlpha.100", cursor: "pointer" }}
+      _hover={{ bg: "bg.muted", cursor: "pointer" }}
       onClick={() => {
         if (!channel) {
           return;
@@ -77,7 +77,7 @@ export const Conversations = () => {
   const getMostRecentMessage = (conversation: Conversation) => head(messagesByConversation[conversation.id])
 
   return (
-    <Card.Root>
+    <Card.Root variant="outline">
       <Card.Body>
         {error ? (
           <Alert.Root status="error">

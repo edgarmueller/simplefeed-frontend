@@ -48,7 +48,7 @@ export const SignIn = () => {
             </form>
             <Text py={4}>
               Don't have an account?{" "}
-              <Link asChild colorPalette="blue" fontWeight="semibold">
+              <Link asChild fontWeight="semibold" textDecoration="underline">
                 <RouterLink to="/sign-up">Sign up here!</RouterLink>
               </Link>
             </Text>

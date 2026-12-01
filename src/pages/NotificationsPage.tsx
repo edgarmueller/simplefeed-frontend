@@ -17,7 +17,7 @@ const NotificationsPage = () => {
           {
             unreadNotificatons.length > 0 ?
               <Button
-                colorPalette="green"
+                colorPalette="gray"
                 variant="outline"
                 size="xs"
                 onClick={() => {
@@ -43,7 +43,7 @@ const NotificationsPage = () => {
                 </Link>
                 <Button
                   m={2}
-                  colorPalette="green"
+                  colorPalette="gray"
                   variant="outline"
                   size="xs"
                   onClick={() => {

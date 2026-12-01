@@ -1,4 +1,4 @@
-import { Alert, Badge, Box, Grid, Link, Stack } from "@chakra-ui/react";
+import { Alert, Badge, Box, Flex, Grid, Link, Stack, Text } from "@chakra-ui/react";
 import { ReactNode } from "react";
 import { BiBell, BiChat, BiCog } from "react-icons/bi";
 import { FiLogOut, FiSearch } from "react-icons/fi";
@@ -16,7 +16,10 @@ const navLinkStyle = {
   display: "inline-flex",
   alignItems: "center",
   gap: 2,
+  fontSize: "sm",
   fontWeight: "semibold",
+  textTransform: "uppercase",
+  letterSpacing: "wider",
   color: "fg.muted",
   _hover: { color: "fg", textDecoration: "none" },
 } as const;
@@ -28,6 +31,30 @@ const NavLink = ({ to, icon, children }: { to: string; icon: ReactNode; children
       {children}
     </RouterLink>
   </Link>
+);
+
+const today = () =>
+  new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+
+/** The nameplate and, between rules, the date and who this edition is for. */
+const Masthead = ({ firstName }: { firstName?: string }) => (
+  <Box as="header" paddingInline={{ base: 4, md: 8 }} paddingTop={5}>
+    <Logo />
+    <Flex
+      justify="space-between"
+      gap={2}
+      marginTop={3}
+      borderBlock="1px solid"
+      borderColor="fg"
+      boxShadow="0 3px 0 -2px var(--chakra-colors-fg)"
+      paddingBlock={1}
+      fontSize="xs"
+      fontStyle="italic"
+    >
+      <Text>{today()}</Text>
+      {firstName ? <Text>Edition for {firstName}</Text> : null}
+    </Flex>
+  </Box>
 );
 
 const CountBadge = ({ count }: { count: number }) =>
@@ -45,16 +72,17 @@ export const Layout = ({ children }: { children?: ReactNode }) => {
   const { logout } = useAuth();
   return (
     <Grid
-      templateColumns="20% 1fr"
+      templateColumns="minmax(12rem, 20%) 1fr"
       templateRows="auto 1fr auto"
-      height="100vh"
-      gap={4}
+      minHeight="100vh"
+      columnGap={8}
+      rowGap={6}
     >
-      <Box p={4} gridColumn="1 / -1">
-        <Logo />
+      <Box gridColumn="1 / -1">
+        <Masthead firstName={user?.firstName} />
       </Box>
-      <Box p={4}>
-        <Stack as="nav" h="100%" gap={4} marginLeft={12} align="flex-start">
+      <Box paddingStart={{ base: 4, md: 8 }} borderEndWidth="1px" borderColor="border">
+        <Stack as="nav" gap={3} align="flex-start" position="sticky" top={4}>
           <RouterLink to={`/users/${user?.username}`}>
             <UserDetail small user={user} />
           </RouterLink>
@@ -74,8 +102,8 @@ export const Layout = ({ children }: { children?: ReactNode }) => {
           </Link>
         </Stack>
       </Box>
-      <Box p={4}>
-        <Box bg="bg" maxWidth="2xl" h="100%">
+      <Box paddingEnd={{ base: 4, md: 8 }}>
+        <Box maxWidth="2xl">
           {hasError ? (
             <Alert.Root status="error">
               <Alert.Indicator />
@@ -89,7 +117,20 @@ export const Layout = ({ children }: { children?: ReactNode }) => {
           )}
         </Box>
       </Box>
-      <Box bg="gray.200" p={4} gridColumn="1 / -1" />
+      <Box
+        as="footer"
+        gridColumn="1 / -1"
+        marginInline={{ base: 4, md: 8 }}
+        paddingBlock={3}
+        borderTopWidth="1px"
+        borderColor="fg"
+        textAlign="center"
+        fontSize="xs"
+        fontStyle="italic"
+        color="fg.muted"
+      >
+        All the news that fits your feed.
+      </Box>
     </Grid>
   );
 };

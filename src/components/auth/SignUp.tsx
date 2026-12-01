@@ -67,14 +67,14 @@ export const SignUp = () => {
             {isSubmitted ? (
               <Text py={4}>
                 Sign up successful!{" "}
-                <Link asChild colorPalette="blue" fontWeight="semibold">
+                <Link asChild fontWeight="semibold" textDecoration="underline">
                   <RouterLink to="/sign-in">Sign in here</RouterLink>
                 </Link>
               </Text>
             ) : (
               <Text py={4}>
                 Already have an account?{" "}
-                <Link asChild colorPalette="blue" fontWeight="semibold">
+                <Link asChild fontWeight="semibold" textDecoration="underline">
                   <RouterLink to="/sign-in">Sign in here!</RouterLink>
                 </Link>
               </Text>

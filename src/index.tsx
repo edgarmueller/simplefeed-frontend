@@ -1,4 +1,5 @@
-import { ChakraProvider, defaultSystem } from '@chakra-ui/react';
+import { ChakraProvider } from '@chakra-ui/react';
+import { system } from './theme';
 import { Toaster } from './components/ui/toaster';
 import ReactDOM from 'react-dom/client';
 import { createBrowserRouter, createRoutesFromElements, Route } from 'react-router';
@@ -45,7 +46,7 @@ const root = ReactDOM.createRoot(
 );
 root.render(
   <QueryClientProvider client={queryClient}>
-    <ChakraProvider value={defaultSystem}>
+    <ChakraProvider value={system}>
       <RouterProvider router={router} />
       <Toaster />
     </ChakraProvider>

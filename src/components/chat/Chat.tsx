@@ -80,14 +80,13 @@ const Chat = ({ channel, conversationId }: ChatProps) => {
                     display="inline-block"
                     px={3}
                     py={1}
-                    rounded="xl"
                     whiteSpace="pre-line"
                     textAlign="left"
-                    bg={message.authorId === channel.id ? "teal.100" : "blue.300"}
+                    bg={message.authorId === channel.id ? "bg.muted" : "gray.200"}
                   >
                     {message.content}
                   </Text>
-                  <Text fontSize="xs" color="gray.500">
+                  <Text fontSize="xs" color="fg.muted" fontStyle="italic">
                     {formatDate(message.createdAt)}
                   </Text>
                 </Box>
