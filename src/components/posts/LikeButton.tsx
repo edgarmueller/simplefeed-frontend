@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@chakra-ui/react";
 import { notifyError } from "../ui/toaster";
-import { BiLike } from "react-icons/bi";
+import { BiLike, BiSolidLike } from "react-icons/bi";
 import { Post } from "../../model/domain.interface";
 import {
   likePost,
@@ -38,8 +38,9 @@ export const LikeButton = ({ post, userId }: LikeButtonProps) => {
   });
   return (
     <Button
-      size="sm"
+      size="2xs"
       variant="ghost"
+      color={isLiked ? "fg" : "fg.muted"}
       title={post.author.isBot ? "Likes tell the channel to pick more stories like this" : undefined}
       onClick={() => {
         if (isLiked) {
@@ -49,7 +50,7 @@ export const LikeButton = ({ post, userId }: LikeButtonProps) => {
         }
       }}
     >
-      <BiLike />
+      {isLiked ? <BiSolidLike /> : <BiLike />}
       {isLiked ? "Unlike" : "Like"}
     </Button>
   );

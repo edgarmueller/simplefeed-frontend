@@ -1,4 +1,4 @@
-import { Box, Button, Card, Link, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Image, Link, Text } from "@chakra-ui/react";
 import { isEqual } from "lodash";
 import { memo, useState } from "react";
 import { BiTrash } from "react-icons/bi";
@@ -11,31 +11,67 @@ import { formatTimeAgo } from "../../lib/time-ago";
 import { LikeButton } from "./LikeButton";
 import { useUserStore } from "../../stores/useUserStore";
 import { useMutation } from "@tanstack/react-query";
-import { BotBadge } from "../ui/bot-badge";
-import { UserAvatar } from "../ui/user-avatar";
+import { kicker, serif } from "./newsprint";
 
 // posts link out a lot, e.g. channels' news stories; keep the feed open
 const markdownComponents: Components = {
   a: ({ node: _node, ...props }) => (
     <Link {...props} target="_blank" rel="noopener noreferrer" color="inherit" textDecoration="none" _hover={{ textDecoration: "underline" }} />
   ),
-  p: ({ node: _node, ...props }) => <Text {...props} lineHeight="tall" />,
+  p: ({ node: _node, ...props }) => <Text {...props} />,
 }
 
 /**
  * Channel posts are a linked title, an optional summary and a line about
- * the source, e.g. points, comments and the domain.
+ * the source, e.g. points, comments and the domain. They're set like a
+ * newspaper story: a serif headline, a short deck and a small source line.
  */
 const channelPostStyles = {
-  "& > p + p": { marginTop: 2 },
-  "& > p:first-of-type": { fontSize: "lg", fontWeight: "semibold", lineHeight: "short" },
+  fontFamily: serif,
+  fontSize: "sm",
+  lineHeight: "1.45",
+  "& > p + p": { marginTop: 1 },
+  "& > p:first-of-type": {
+    fontSize: "lg",
+    fontWeight: "bold",
+    lineHeight: "1.2",
+    letterSpacing: "-0.01em",
+    textWrap: "balance",
+  },
   "& > p:first-of-type strong": { fontWeight: "inherit" },
-  "& > p:not(:first-of-type):last-of-type": { fontSize: "sm", color: "fg.muted" },
+  "& > p:not(:first-of-type):last-of-type": {
+    fontFamily: "body",
+    fontSize: "xs",
+    color: "fg.muted",
+  },
   "& > p:not(:first-of-type):last-of-type a": { color: "fg.muted", textDecoration: "underline" },
 } as const;
 
+/** The top story is set bigger, with a drop cap opening its summary. */
+const leadChannelPostStyles = {
+  ...channelPostStyles,
+  fontSize: "md",
+  "& > p:first-of-type": {
+    ...channelPostStyles["& > p:first-of-type"],
+    fontSize: { base: "2xl", md: "3xl" },
+    lineHeight: "1.1",
+    marginBottom: 2,
+  },
+  "& > p:nth-of-type(2):not(:last-of-type)::first-letter": {
+    float: "left",
+    fontSize: "3.1em",
+    lineHeight: "0.85",
+    fontWeight: "bold",
+    paddingTop: "0.08em",
+    paddingRight: "0.08em",
+  },
+} as const;
+
 const userPostStyles = {
-  "& > p + p": { marginTop: 3 },
+  fontFamily: serif,
+  fontSize: "md",
+  lineHeight: "1.5",
+  "& > p + p": { marginTop: 2 },
 } as const;
 
 type PostHeaderProps = {
@@ -54,36 +90,41 @@ type PostHeaderProps = {
   createdAt: string;
 }
 
+/** A newspaper-style kicker: who it's from, in small capitals, and when. */
 function PostHeader({ createdAt, author, postedTo: target }: PostHeaderProps) {
   // posts on one's own feed are "posted to" the author as well
   const postedTo = target && target.username !== author.username ? target : undefined
   return (
-    <Stack direction="row" gap={2} alignItems="center" fontSize="sm">
-      <UserAvatar size="2xs" name={`${author.firstName} ${author.lastName}`} src={author.imageUrl} />
-      <Text color="fg.muted">
-        <Link asChild fontWeight="medium" color="fg">
-          <RouterLink to={`/users/${author.username}`}>
-            {author.firstName} {author.lastName}
-          </RouterLink>
-        </Link>
-        {postedTo && (
-          <>
-            {" to "}
-            <Link asChild fontWeight="medium" color="fg">
-              <RouterLink to={`/users/${postedTo.username}`}>
-                {postedTo.firstName} {postedTo.lastName}
-              </RouterLink>
-            </Link>
-          </>
-        )}
-      </Text>
-      {author.isBot ? <BotBadge /> : null}
-      <Text color="fg.muted">· {formatTimeAgo(createdAt)}</Text>
-    </Stack>
+    <Text fontSize="2xs" textTransform="uppercase" letterSpacing="wider" color="fg.muted" marginBottom={0.5}>
+      <Link asChild fontWeight="bold" color={kicker}>
+        <RouterLink to={`/users/${author.username}`}>
+          {author.firstName} {author.lastName}
+        </RouterLink>
+      </Link>
+      {postedTo && (
+        <>
+          {" to "}
+          <Link asChild fontWeight="bold" color={kicker}>
+            <RouterLink to={`/users/${postedTo.username}`}>
+              {postedTo.firstName} {postedTo.lastName}
+            </RouterLink>
+          </Link>
+        </>
+      )}
+      {author.isBot ? <>{" · "}<span title="An automated account that posts news">Channel</span></> : null}
+      {" · "}
+      {formatTimeAgo(createdAt)}
+    </Text>
   )
 }
 
-const Post = memo(({ post }: { post: PostEntity }) => {
+export interface PostProps {
+  post: PostEntity;
+  /** Whether this is the top story, set bigger than the rest. */
+  lead?: boolean;
+}
+
+const Post = memo(({ post, lead = false }: PostProps) => {
   const { user, setUser } = useUserStore();
   const [isVisible, setVisible] = useState(true);
   const deletePostMutation = useMutation({
@@ -96,45 +137,56 @@ const Post = memo(({ post }: { post: PostEntity }) => {
     }
   });
 
+  const bodyStyles = post.author.isBot ? (lead ? leadChannelPostStyles : channelPostStyles) : userPostStyles;
+
   return isVisible ? (
-    <Card.Root as="article" variant="outline" marginBottom={3} _hover={{ borderColor: "border.emphasized" }}>
-      <Card.Body gap={3} padding={4}>
-        <PostHeader author={post.author} postedTo={post.postedTo} createdAt={post.createdAt} />
-        <Box css={post.author.isBot ? channelPostStyles : userPostStyles}>
+    <Box
+      as="article"
+      paddingBlock={lead ? 3 : 2.5}
+      borderTopWidth={lead ? 0 : "1px"}
+      borderBottomWidth={lead ? "2px" : 0}
+      borderColor={lead ? "fg" : "border"}
+      marginBottom={lead ? 1 : 0}
+    >
+      <PostHeader author={post.author} postedTo={post.postedTo} createdAt={post.createdAt} />
+      <Flex gap={3} alignItems="flex-end">
+        <Box flex="1" minWidth={0} css={bodyStyles}>
           <Markdown components={markdownComponents}>{post.body}</Markdown>
         </Box>
-        {(post.attachments || [])
-          .filter((attachment) => attachment.type === "video")
-          .map((attachment) => (
+        <Flex gap={0} flexShrink={0} marginEnd={-2} marginBottom={-1}>
+          <LikeButton post={post} userId={user?.id} />
+          {post.author.id === user?.id && (
+            <Button
+              size="2xs"
+              variant="ghost"
+              color="fg.muted"
+              title="Delete"
+              aria-label="Delete"
+              onClick={() => deletePostMutation.mutate(post.id)}
+            >
+              <BiTrash />
+            </Button>
+          )}
+        </Flex>
+      </Flex>
+      {(post.attachments || [])
+        .filter((attachment) => attachment.type === "video")
+        .map((attachment) => (
+          <Box key={attachment.url} marginTop={2}>
             <YouTube
-              key={attachment.url}
               className="youtubeContainer"
               videoId={attachment.url
                 ?.split("&")[0]
                 .substring(attachment.url.indexOf("v=") + 2)}
             />
-          ))}
-        {(post.attachments || [])
-          .filter((attachment) => attachment.type === "image")
-          .map((attachment) => (
-            <img key={attachment.url} src={attachment.url} alt="" />
-          ))}
-        <Stack direction="row" gap={1} marginStart={-2} marginBottom={-2}>
-          <LikeButton post={post} userId={user?.id} />
-          {post.author.id === user?.id && (
-            <Button
-              size="xs"
-              variant="ghost"
-              color="fg.muted"
-              onClick={() => deletePostMutation.mutate(post.id)}
-            >
-              <BiTrash />
-              Delete
-            </Button>
-          )}
-        </Stack>
-      </Card.Body>
-    </Card.Root>
+          </Box>
+        ))}
+      {(post.attachments || [])
+        .filter((attachment) => attachment.type === "image")
+        .map((attachment) => (
+          <Image key={attachment.url} src={attachment.url} alt="" marginTop={2} maxHeight="sm" width="100%" objectFit="cover" filter="grayscale(0.15)" />
+        ))}
+    </Box>
   ) : null;
 }, isEqual);
 Post.displayName = "Post";
